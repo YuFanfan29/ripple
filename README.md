@@ -25,7 +25,7 @@ The Java tests start their own MySQL with [Testcontainers](https://testcontainer
 To run the services and check their health:
 
 ```bash
-make up                                         # start MySQL in Docker
+make up                                         # create dev keys, start MySQL
 go run ./services/feed                          # serves on :8081
 (cd services/content && ./mvnw spring-boot:run) # serves on :8080
 curl localhost:8080/readyz

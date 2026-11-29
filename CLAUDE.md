@@ -20,7 +20,7 @@ The owner uses this project to build backend skills, so the core logic is theirs
 
 ## Commands
 
-- `make up`: start the local stack (MySQL for now) with Docker Compose and wait until it is healthy. `make down` stops it and keeps the data.
+- `make up`: create a development key pair for access tokens if there is none (`make keys`), then start the local stack (MySQL for now) with Docker Compose and wait until it is healthy. `make down` stops it and keeps the data.
 - `make test`: run all Go tests (with the race detector) and Java tests. `make test-go` and `make test-java` run one side. The Java tests need Docker, because they start MySQL with Testcontainers.
 - `make lint`: check Go and Java formatting, run `go vet`, and run golangci-lint when it is installed
 - `make fmt`: format Go code with gofmt and Java code with Spotless

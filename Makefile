@@ -4,14 +4,24 @@ GO ?= go
 MVNW := cd services/content && ./mvnw -B -ntp -q
 # Run Compose from the repository root, so it reads .env from there.
 COMPOSE := docker compose --project-directory . -f deploy/compose.yaml
+# Development keys for access tokens (ADR 0005). .data/ is not committed.
+JWT_KEYS := .data/jwt
 
 .DEFAULT_GOAL := help
-.PHONY: help up down test test-go test-java lint lint-go lint-java fmt fmt-go fmt-java ci
+.PHONY: help keys up down test test-go test-java lint lint-go lint-java fmt fmt-go fmt-java ci
 
 help: ## List available targets
 	@grep -hE '^[a-z][a-z-]*:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-10s %s\n", $$1, $$2}'
 
-up: ## Start the local stack and wait until it is healthy
+keys: ## Create a development key pair for access tokens, unless one exists
+	@if [ -f $(JWT_KEYS)/private.pem ]; then echo "$(JWT_KEYS)/ already has a key pair."; else \
+	  mkdir -p $(JWT_KEYS) && \
+	  openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out $(JWT_KEYS)/private.pem 2>/dev/null && \
+	  openssl pkey -in $(JWT_KEYS)/private.pem -pubout -out $(JWT_KEYS)/public.pem && \
+	  chmod 600 $(JWT_KEYS)/private.pem && \
+	  echo "Created a development key pair in $(JWT_KEYS)/."; fi
+
+up: keys ## Create development keys if needed, then start the local stack
 	$(COMPOSE) up --detach --wait
 
 down: ## Stop the local stack (its data stays in a Docker volume)
