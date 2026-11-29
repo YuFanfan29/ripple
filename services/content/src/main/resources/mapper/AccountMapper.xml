@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.github.yufanfan29.ripple.content.account.AccountMapper">
+
+  <insert id="insert">
+    INSERT INTO accounts (id, username, password_hash, created_at, updated_at)
+    VALUES (#{id}, #{username}, #{passwordHash}, #{createdAt}, #{updatedAt})
+  </insert>
+
+  <!-- Uses the unique index uk_accounts_username, so it reads at most one row. -->
+  <select id="findByUsername" resultType="io.github.yufanfan29.ripple.content.account.Account">
+    SELECT id, username, password_hash, created_at, updated_at
+    FROM accounts
+    WHERE username = #{username}
+  </select>
+</mapper>

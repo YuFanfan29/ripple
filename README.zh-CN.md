@@ -8,7 +8,7 @@ ripple 是一个内容 feed 系统。用户可以发布文字和图片、互相�
 
 ## 当前状态
 
-脚手架阶段。`content`、`feed` 和 `media` 三个服务都能启动、响应健康检查，并能优雅关闭（graceful shutdown）。`content` 已经能连接 MySQL。目前还没有业务逻辑。
+早期开发阶段。`content`、`feed` 和 `media` 三个服务都能启动、响应健康检查，并能优雅关闭（graceful shutdown）。`content` 把数据存在 MySQL 里，已经可以用 `POST /v1/accounts` 注册账号。
 
 ## 快速开始
 
@@ -56,6 +56,7 @@ make down                                       # 停止 MySQL，数据会保留
 - [Charter](docs/charter.md)（项目章程）：目标、范围、不变量和约束
 - [Conventions](docs/conventions.md)（开发规范）：命名、API、数据、事件、可观测性和测试
 - [Architecture decision records](docs/adr/README.md)（架构决策记录）：重要的决策及其原因
+- [content API](services/content/openapi.yaml)：`content` 服务的 API 契约，用 OpenAPI 格式写成
 - [Contributing](CONTRIBUTING.md)（贡献指南）：分支、提交、pull request 和代码评审
 
 ---

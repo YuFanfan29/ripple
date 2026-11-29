@@ -8,7 +8,7 @@ The product is small on purpose; the engineering is not. ripple is built to work
 
 ## Status
 
-Scaffolding. `content`, `feed`, and `media` start, serve health checks, and shut down gracefully. `content` connects to MySQL. There is no business logic yet.
+Early development. `content`, `feed`, and `media` start, serve health checks, and shut down gracefully. `content` keeps its data in MySQL, and people can sign up with `POST /v1/accounts`.
 
 ## Quickstart
 
@@ -54,4 +54,5 @@ Settings come from environment variables. [`.env.example`](.env.example) lists a
 - [Charter](docs/charter.md): goals, scope, invariants, and constraints
 - [Conventions](docs/conventions.md): naming, APIs, data, events, observability, and testing
 - [Architecture decision records](docs/adr/README.md): significant decisions and their reasons
+- [content API](services/content/openapi.yaml): the OpenAPI contract of the `content` service
 - [Contributing](CONTRIBUTING.md): branches, commits, pull requests, and reviews
