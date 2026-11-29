@@ -25,7 +25,7 @@ Java 测试会用 [Testcontainers](https://testcontainers.com/) 自己启动 MyS
 启动服务并检查健康状态：
 
 ```bash
-make up                                         # 在 Docker 里启动 MySQL
+make up                                         # 生成开发用密钥，启动 MySQL
 go run ./services/feed                          # 监听 :8081
 (cd services/content && ./mvnw spring-boot:run) # 监听 :8080
 curl localhost:8080/readyz

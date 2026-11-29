@@ -47,6 +47,11 @@
       <version>${mybatis-spring-boot.version}</version>
     </dependency>
     <dependency>
+      <!-- Signs and reads JSON Web Tokens (see ADR 0005). -->
+      <groupId>org.springframework.security</groupId>
+      <artifactId>spring-security-oauth2-jose</artifactId>
+    </dependency>
+    <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-flyway</artifactId>
     </dependency>

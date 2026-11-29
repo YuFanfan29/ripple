@@ -65,3 +65,13 @@ content:
   # 0 to 1023. Every running instance needs its own worker ID, even during a
   # deploy, when the old and the new instance run at the same time.
   worker-id: ${CONTENT_WORKER_ID:0}
+  tokens:
+    # The iss claim of every access token: content issued it.
+    issuer: ripple-content
+    # A token stops working this long after it was issued (see ADR 0005).
+    lifetime: 1h
+    # The RS256 key pair, as PEM files. `make keys` creates a pair for local
+    # development under .data/jwt/. The default paths work when content runs
+    # from services/content, as the README shows.
+    private-key-path: ${CONTENT_JWT_PRIVATE_KEY_PATH:../../.data/jwt/private.pem}
+    public-key-path: ${CONTENT_JWT_PUBLIC_KEY_PATH:../../.data/jwt/public.pem}
