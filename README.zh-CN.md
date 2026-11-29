@@ -8,11 +8,11 @@ ripple 是一个内容 feed 系统。用户可以发布文字和图片、互相�
 
 ## 当前状态
 
-脚手架阶段。`content`、`feed` 和 `media` 三个服务都能启动、响应健康检查，并能优雅关闭（graceful shutdown）。目前还没有业务逻辑。
+脚手架阶段。`content`、`feed` 和 `media` 三个服务都能启动、响应健康检查，并能优雅关闭（graceful shutdown）。`content` 已经能连接 MySQL。目前还没有业务逻辑。
 
 ## 快速开始
 
-需要 Go 1.27 和 JDK 17。Maven 通过 Maven Wrapper 随仓库提供，不需要单独安装。本地可以不装 [golangci-lint](https://golangci-lint.run/)，CI 总会运行它。
+需要 Go 1.27、JDK 17 和 Docker。Maven 通过 Maven Wrapper 随仓库提供，不需要单独安装。本地可以不装 [golangci-lint](https://golangci-lint.run/)，CI 总会运行它。
 
 ```bash
 make test   # 运行所有 Go 和 Java 测试
@@ -20,13 +20,19 @@ make lint   # 检查代码格式并运行静态分析
 make ci     # 运行与 CI 相同的检查
 ```
 
-启动一个服务并检查健康状态：
+Java 测试会用 [Testcontainers](https://testcontainers.com/) 自己启动 MySQL，所以 Docker 必须在运行。
+
+启动服务并检查健康状态：
 
 ```bash
-go run ./services/feed                         # 监听 :8081
+make up                                         # 在 Docker 里启动 MySQL
+go run ./services/feed                          # 监听 :8081
 (cd services/content && ./mvnw spring-boot:run) # 监听 :8080
-curl localhost:8081/readyz
+curl localhost:8080/readyz
+make down                                       # 停止 MySQL，数据会保留
 ```
+
+配置来自环境变量。[`.env.example`](.env.example) 列出了所有配置项和它们的默认值。
 
 ## 架构
 

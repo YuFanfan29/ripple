@@ -8,11 +8,11 @@ The product is small on purpose; the engineering is not. ripple is built to work
 
 ## Status
 
-Scaffolding. `content`, `feed`, and `media` start, serve health checks, and shut down gracefully. There is no business logic yet.
+Scaffolding. `content`, `feed`, and `media` start, serve health checks, and shut down gracefully. `content` connects to MySQL. There is no business logic yet.
 
 ## Quickstart
 
-You need Go 1.27 and JDK 17. Maven comes with the repository through the Maven Wrapper. [golangci-lint](https://golangci-lint.run/) is optional locally; CI always runs it.
+You need Go 1.27, JDK 17, and Docker. Maven comes with the repository through the Maven Wrapper. [golangci-lint](https://golangci-lint.run/) is optional locally; CI always runs it.
 
 ```bash
 make test   # run all Go and Java tests
@@ -20,13 +20,19 @@ make lint   # check formatting and run static analysis
 make ci     # run the same checks as CI
 ```
 
-To run a service and check its health:
+The Java tests start their own MySQL with [Testcontainers](https://testcontainers.com/), so Docker must be running.
+
+To run the services and check their health:
 
 ```bash
-go run ./services/feed                         # serves on :8081
+make up                                         # start MySQL in Docker
+go run ./services/feed                          # serves on :8081
 (cd services/content && ./mvnw spring-boot:run) # serves on :8080
-curl localhost:8081/readyz
+curl localhost:8080/readyz
+make down                                       # stop MySQL; its data stays
 ```
+
+Settings come from environment variables. [`.env.example`](.env.example) lists all of them with their defaults.
 
 ## Architecture
 
