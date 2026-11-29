@@ -2,9 +2,9 @@ package io.github.yufanfan29.ripple.content.account;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.jayway.jsonpath.JsonPath;
+import io.github.yufanfan29.ripple.content.ApiClient;
+import io.github.yufanfan29.ripple.content.ApiClient.ApiResponse;
 import io.github.yufanfan29.ripple.content.ContentServiceTest;
-import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -23,7 +23,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.client.RestClient;
 
 /**
  * Signs up through HTTP, the way a client does. The tests share one database, so each test uses its
@@ -34,7 +33,7 @@ class SignUpTests {
 
   private static final String PASSWORD = "correct horse battery";
 
-  private final RestClient client;
+  private final ApiClient api;
   private final AccountMapper accounts;
   private final PasswordEncoder passwordEncoder;
 
@@ -42,7 +41,7 @@ class SignUpTests {
       @Value("${local.server.port}") int port,
       AccountMapper accounts,
       PasswordEncoder passwordEncoder) {
-    this.client = RestClient.create("http://localhost:" + port);
+    this.api = new ApiClient(port);
     this.accounts = accounts;
     this.passwordEncoder = passwordEncoder;
   }
@@ -51,7 +50,7 @@ class SignUpTests {
   void signUpCreatesAnAccount() {
     Instant before = Instant.now().truncatedTo(ChronoUnit.MILLIS);
 
-    Response response = signUp(Map.of("username", "sign_up_alice", "password", PASSWORD));
+    ApiResponse response = signUp(Map.of("username", "sign_up_alice", "password", PASSWORD));
 
     assertThat(response.status()).isEqualTo(201);
     assertThat(response.contentType()).isEqualTo(MediaType.APPLICATION_JSON);
@@ -69,9 +68,9 @@ class SignUpTests {
 
   @Test
   void takenUsernameIsAConflict() {
-    Response first = signUp(Map.of("username", "sign_up_bob", "password", PASSWORD));
+    ApiResponse first = signUp(Map.of("username", "sign_up_bob", "password", PASSWORD));
 
-    Response second = signUp(Map.of("username", "sign_up_bob", "password", "another password"));
+    ApiResponse second = signUp(Map.of("username", "sign_up_bob", "password", "another password"));
 
     assertThat(second.status()).isEqualTo(409);
     assertThat(second.contentType()).isEqualTo(MediaType.APPLICATION_PROBLEM_JSON);
@@ -110,7 +109,7 @@ class SignUpTests {
   @ParameterizedTest
   @ValueSource(strings = {"ab", "abcdefghijklmnopqrstu", "Alice", "al ice", "al-ice", "名前です"})
   void invalidUsernamesAreRejected(String username) {
-    Response response = signUp(Map.of("username", username, "password", PASSWORD));
+    ApiResponse response = signUp(Map.of("username", username, "password", PASSWORD));
 
     assertThat(response.status()).isEqualTo(400);
     assertThat(response.<List<String>>json("$.errors[*].field")).containsExactly("username");
@@ -126,7 +125,7 @@ class SignUpTests {
   @ParameterizedTest
   @MethodSource("invalidPasswords")
   void invalidPasswordsAreRejected(String password) {
-    Response response = signUp(Map.of("username", "sign_up_dave", "password", password));
+    ApiResponse response = signUp(Map.of("username", "sign_up_dave", "password", password));
 
     assertThat(response.status()).isEqualTo(400);
     assertThat(response.<List<String>>json("$.errors[*].field")).containsExactly("password");
@@ -144,32 +143,14 @@ class SignUpTests {
 
   @Test
   void missingFieldsAreRejected() {
-    Response response = signUp(Map.of());
+    ApiResponse response = signUp(Map.of());
 
     assertThat(response.status()).isEqualTo(400);
     assertThat(response.<List<String>>json("$.errors[*].field"))
         .containsExactlyInAnyOrder("username", "password");
   }
 
-  private Response signUp(Map<String, String> body) {
-    return client
-        .post()
-        .uri("/v1/accounts")
-        .contentType(MediaType.APPLICATION_JSON)
-        .body(body)
-        .exchange(
-            (request, response) ->
-                new Response(
-                    response.getStatusCode().value(),
-                    response.getHeaders().getContentType(),
-                    new String(response.getBody().readAllBytes(), StandardCharsets.UTF_8)));
-  }
-
-  /** An HTTP response, read in full, so tests can check any status without exceptions. */
-  private record Response(int status, MediaType contentType, String body) {
-
-    <T> T json(String path) {
-      return JsonPath.read(body, path);
-    }
+  private ApiResponse signUp(Map<String, String> body) {
+    return api.post("/v1/accounts", body);
   }
 }

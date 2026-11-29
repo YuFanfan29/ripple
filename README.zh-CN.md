@@ -8,7 +8,7 @@ ripple 是一个内容 feed 系统。用户可以发布文字和图片、互相�
 
 ## 当前状态
 
-早期开发阶段。`content`、`feed` 和 `media` 三个服务都能启动、响应健康检查，并能优雅关闭（graceful shutdown）。`content` 把数据存在 MySQL 里，已经可以用 `POST /v1/accounts` 注册账号。
+早期开发阶段。`content`、`feed` 和 `media` 三个服务都能启动、响应健康检查，并能优雅关闭（graceful shutdown）。`content` 把数据存在 MySQL 里，已经可以用 `POST /v1/accounts` 注册账号，用 `POST /v1/tokens` 登录。
 
 ## 快速开始
 
