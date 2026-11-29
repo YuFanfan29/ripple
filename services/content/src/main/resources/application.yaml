@@ -35,3 +35,8 @@ logging:
         - tags
       add:
         service: ${spring.application.name}
+
+content:
+  # 0 to 1023. Every running instance needs its own worker ID, even during a
+  # deploy, when the old and the new instance run at the same time.
+  worker-id: ${CONTENT_WORKER_ID:0}
