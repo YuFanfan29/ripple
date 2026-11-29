@@ -30,6 +30,6 @@ The [charter](../charter.md#in-scope) keeps accounts simple. They are not a focu
 
 - A token cannot be taken back before it expires. A leaked token works for up to 1 hour, and the short lifetime limits the damage.
 - Checking a token needs no database and no network call, so it stays fast under load.
-- Key rotation is not designed yet. Today a new key pair makes every token invalid at once, and everyone has to sign in again. A later ADR can add a key ID (`kid`) and accept two public keys while the keys change.
+- Key rotation is not designed yet. Today a new key pair makes every token invalid at once, and everyone has to sign in again. Each token already names its key in the `kid` header, the key's RFC 7638 thumbprint, so a later ADR can accept two public keys while the keys change.
 - `feed` needs the public key file once it checks tokens.
 - Server clocks must stay close. Spring Security accepts a token for up to 60 seconds after its expiry by default, to allow for small clock differences.
