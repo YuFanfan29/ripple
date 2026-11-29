@@ -39,6 +39,43 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
 
+  /v1/tokens:
+    post:
+      operationId: signIn
+      summary: Sign in
+      description: |
+        Checks a username and a password and returns an access token (see
+        ADR 0005). Send the token as `Authorization: Bearer <accessToken>`.
+        It works for 1 hour.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignInRequest"
+      responses:
+        "200":
+          description: Signed in. The answer is never cached, because it holds a token.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccessToken"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          description: >
+            The username or the password is wrong. Both cases get the same
+            answer, so the API does not reveal which usernames exist.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+
 components:
   schemas:
     SignUpRequest:
@@ -69,6 +106,32 @@ components:
           type: string
           format: date-time
           examples: ["2026-11-29T08:30:00.123Z"]
+
+    SignInRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          examples: [alice]
+        password:
+          type: string
+          format: password
+
+    AccessToken:
+      type: object
+      required: [accessToken, tokenType, expiresAt]
+      properties:
+        accessToken:
+          type: string
+          description: A JSON Web Token signed with RS256.
+        tokenType:
+          type: string
+          const: Bearer
+        expiresAt:
+          type: string
+          format: date-time
+          examples: ["2026-11-29T09:30:00.000Z"]
 
     Problem:
       type: object

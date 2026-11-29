@@ -8,7 +8,7 @@ The product is small on purpose; the engineering is not. ripple is built to work
 
 ## Status
 
-Early development. `content`, `feed`, and `media` start, serve health checks, and shut down gracefully. `content` keeps its data in MySQL, and people can sign up with `POST /v1/accounts`.
+Early development. `content`, `feed`, and `media` start, serve health checks, and shut down gracefully. `content` keeps its data in MySQL, and people can sign up with `POST /v1/accounts` and sign in with `POST /v1/tokens`.
 
 ## Quickstart
 
