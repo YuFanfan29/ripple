@@ -1,0 +1,105 @@
+openapi: 3.1.0
+info:
+  title: ripple content API
+  version: 0.1.0
+  description: |
+    Accounts, posts, follows, likes, and notifications. Every endpoint follows
+    the HTTP API rules in docs/conventions.md: JSON field names in camelCase,
+    IDs as strings, times in UTC with milliseconds, and errors as RFC 9457
+    problem details.
+servers:
+  - url: http://localhost:8080
+    description: Local development (make up, then ./mvnw spring-boot:run)
+
+paths:
+  /v1/accounts:
+    post:
+      operationId: signUp
+      summary: Sign up
+      description: Creates an account. Every account has its own username.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignUpRequest"
+      responses:
+        "201":
+          description: The account was created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "409":
+          description: Another account already has this username.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+
+components:
+  schemas:
+    SignUpRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          pattern: "^[a-z0-9_]{3,20}$"
+          examples: [alice]
+        password:
+          type: string
+          format: password
+          description: 8 to 72 bytes in UTF-8.
+
+    Account:
+      type: object
+      required: [id, username, createdAt]
+      properties:
+        id:
+          type: string
+          description: A 64-bit ID, sent as a string.
+          examples: ["123456789012345678"]
+        username:
+          type: string
+          examples: [alice]
+        createdAt:
+          type: string
+          format: date-time
+          examples: ["2026-11-29T08:30:00.123Z"]
+
+    Problem:
+      type: object
+      description: RFC 9457 problem details.
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        errors:
+          type: array
+          description: The invalid fields, if the request had any.
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+
+  responses:
+    InvalidRequest:
+      description: The body is not valid JSON, or some fields are invalid.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"

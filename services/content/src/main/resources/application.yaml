@@ -26,6 +26,9 @@ mybatis:
   configuration:
     # Map snake_case columns such as author_id to camelCase fields such as authorId.
     map-underscore-to-camel-case: true
+    # Build records through their constructor, matching each column to the
+    # parameter of the same name instead of relying on the column order.
+    arg-name-based-constructor-auto-mapping: true
 
 management:
   endpoints:
