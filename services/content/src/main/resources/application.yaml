@@ -1,4 +1,9 @@
 spring:
+  web:
+    # Write validation messages in English for every client, whatever the
+    # Accept-Language header or the JVM's locale says (see docs/conventions.md).
+    locale: en
+    locale-resolver: fixed
   application:
     name: content
 
