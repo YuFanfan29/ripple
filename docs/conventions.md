@@ -88,6 +88,7 @@ All Go code is one module at the repository root, `github.com/YuFanfan29/ripple`
 - REST with JSON bodies. Paths start with a version, and resources are plural nouns: `/v1/posts/{postId}/likes`.
 - JSON field names use camelCase.
 - Errors use RFC 9457 problem details (`application/problem+json`).
+- When request fields are invalid, the problem lists them in `errors`, for example `[{"field": "username", "message": "must not be blank"}]`. Messages are in English, whatever the client's `Accept-Language` header says.
 - A POST request that creates something accepts an `Idempotency-Key` header. A retry with the same key returns the original response instead of creating a duplicate.
 - Lists use cursor pagination. Requests take `limit` and `cursor`, and responses return `items` and `nextCursor`, which is absent on the last page. Clients treat cursors as opaque strings.
 - Each service keeps an OpenAPI document in its directory. That document is the contract for the service's API.
@@ -98,7 +99,7 @@ All Go code is one module at the repository root, `github.com/YuFanfan29/ripple`
 - An ID holds 41 bits of milliseconds since `2026-01-01T00:00:00Z`, a 10-bit worker ID, and a 12-bit sequence. In `content`, `IdGenerator` creates them.
 - Every running instance has its own worker ID (`CONTENT_WORKER_ID`, 0 to 1023). During a deploy, the old and the new instance run at the same time, so they need different worker IDs.
 - In JSON, IDs are strings, because JavaScript cannot represent every integer above 2^53 exactly.
-- Times are stored and sent in UTC. JSON uses RFC 3339 with milliseconds: `2026-11-25T09:30:00.123Z`.
+- Times are stored and sent in UTC. JSON uses RFC 3339 with exactly three fraction digits (milliseconds): `2026-11-25T09:30:00.123Z`.
 
 ## Data
 
