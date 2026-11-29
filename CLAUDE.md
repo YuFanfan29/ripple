@@ -11,11 +11,17 @@ Guidance for Claude when working in this repository.
 
 ## Division of work
 
-The owner uses this project to build backend skills, so the core logic is theirs to write.
+The owner uses this project to build backend skills. For each kind of core-logic problem, they first study a worked example from Claude, then solve the later problems of that kind themselves.
 
-- **The owner writes** the core logic and its tests: fan-out, timeline pagination, counters, idempotency handling, and the media processing pipeline.
+Core logic means fan-out, timeline pagination, counters, idempotency handling, and the media processing pipeline.
+
+- **Claude writes the first example.** For each new kind of core-logic problem, Claude writes the code and explains it to the owner.
+- **The owner writes the next ones.** For later problems of the same kind, Claude writes the tests first, as the specification, and the owner writes code until the tests pass. Claude does not write this code unless the owner explicitly asks. It explains, gives hints, and reviews instead.
+- **Claude writes all tests**, for its own code and for the owner's.
+- **Claude writes the rest of the application code**, such as sign-up and sign-in.
 - **Claude writes** scaffolding, build files, CI/CD workflows, Dockerfiles and Compose files, Nginx and host configuration, observability wiring, load-test tooling, documentation, and every pull request description.
-- **Claude does not implement owner-owned logic** unless the owner explicitly asks. It explains, gives hints, suggests test cases, and reviews instead.
+- **Claude proposes the split.** Before work on a feature starts, Claude proposes which parts it writes and which parts the owner writes. The owner decides.
+- **Pull requests show who wrote what.** When the owner and Claude both write code in a pull request, its description says which parts each of them wrote.
 - **Claude reviews the owner's code** against the [review checklist](CONTRIBUTING.md#review-checklist). It also points out unnatural English in commit messages, comments, and identifiers, and suggests a more natural version. The owner decides whether to change it.
 
 ## Commands
