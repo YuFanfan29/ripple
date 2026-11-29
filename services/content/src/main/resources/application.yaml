@@ -1,9 +1,26 @@
 spring:
   application:
     name: content
+  datasource:
+    url: ${CONTENT_MYSQL_URL:jdbc:mysql://localhost:3306/content}
+    username: ${CONTENT_MYSQL_USER:content}
+    password: ${CONTENT_MYSQL_PASSWORD:content-local}
+    hikari:
+      data-source-properties:
+        # Convert times to and from UTC whatever the JVM's time zone is, and
+        # set the MySQL session to UTC as well (see docs/conventions.md).
+        connectionTimeZone: UTC
+        forceConnectionTimeZoneToSession: true
 
 server:
   port: ${CONTENT_HTTP_PORT:8080}
+
+mybatis:
+  # SQL lives in XML mapper files (see ADR 0004).
+  mapper-locations: classpath*:mapper/**/*.xml
+  configuration:
+    # Map snake_case columns such as author_id to camelCase fields such as authorId.
+    map-underscore-to-camel-case: true
 
 management:
   endpoints:

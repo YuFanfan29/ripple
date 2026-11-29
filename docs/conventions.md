@@ -80,6 +80,7 @@ All Go code is one module at the repository root, `github.com/YuFanfan29/ripple`
 - Use constructor injection. Never use field injection.
 - Use records for request and response types and for value objects.
 - Organize packages by feature (`post`, `follow`, `like`), not by layer (`controller`, `service`).
+- Access MySQL with MyBatis. Write SQL in XML mappers under `src/main/resources/mapper/` ([ADR 0004](adr/0004-access-mysql-with-mybatis.md)), and test every mapper method against a real MySQL.
 - Write tests with JUnit 5, AssertJ, and Testcontainers.
 
 ## HTTP APIs

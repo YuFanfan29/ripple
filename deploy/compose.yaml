@@ -1,0 +1,39 @@
+# Local development stack. Start it from the repository root with `make up`,
+# and stop it with `make down`. Docker Compose reads .env in the repository
+# root; .env.example lists every variable.
+name: ripple
+
+services:
+  mysql:
+    image: mysql:8.4
+    command:
+      # Store and compare times in UTC (see docs/conventions.md).
+      - --default-time-zone=+00:00
+    environment:
+      # content connects as its own user. Nothing needs the root account
+      # locally, so MySQL picks a random root password and logs it once.
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: content
+      MYSQL_USER: ${CONTENT_MYSQL_USER:-content}
+      MYSQL_PASSWORD: ${CONTENT_MYSQL_PASSWORD:-content-local}
+    ports:
+      # Listen on localhost only, so other machines on the network cannot connect.
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      # Ping over TCP. On first start, the image runs a temporary server
+      # without networking, and a ping over the socket would pass too early.
+      test: ["CMD", "mysqladmin", "ping", "--host=127.0.0.1", "--silent"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          # ADR 0003: every container gets an explicit memory limit.
+          memory: 1G
+
+volumes:
+  mysql-data:

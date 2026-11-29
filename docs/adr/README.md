@@ -9,3 +9,4 @@ To add a record, copy [0000-template.md](0000-template.md) and use the next numb
 | [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
 | [0002](0002-split-services-by-load-profile.md) | Split services by load profile | Accepted |
 | [0003](0003-data-and-messaging-stack.md) | Use MySQL, Redis, and Kafka | Accepted |
+| [0004](0004-access-mysql-with-mybatis.md) | Access MySQL with MyBatis | Accepted |

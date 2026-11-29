@@ -2,12 +2,20 @@
 
 GO ?= go
 MVNW := cd services/content && ./mvnw -B -ntp -q
+# Run Compose from the repository root, so it reads .env from there.
+COMPOSE := docker compose --project-directory . -f deploy/compose.yaml
 
 .DEFAULT_GOAL := help
-.PHONY: help test test-go test-java lint lint-go lint-java fmt fmt-go fmt-java ci
+.PHONY: help up down test test-go test-java lint lint-go lint-java fmt fmt-go fmt-java ci
 
 help: ## List available targets
 	@grep -hE '^[a-z][a-z-]*:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-10s %s\n", $$1, $$2}'
+
+up: ## Start the local stack and wait until it is healthy
+	$(COMPOSE) up --detach --wait
+
+down: ## Stop the local stack (its data stays in a Docker volume)
+	$(COMPOSE) down
 
 test: test-go test-java ## Run all tests
 
